@@ -1,5 +1,5 @@
 /* Service worker — offline support for Attendance & Salary Tracker */
-const CACHE = 'attendance-tracker-v1';
+const CACHE = 'attendance-tracker-v2';
 
 // Same-origin assets that make up the app shell.
 const CORE = [

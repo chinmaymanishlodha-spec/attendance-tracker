@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Staff Tracker" />
@@ -19,13 +19,24 @@
   <script>
     tailwind.config = { darkMode: 'class' }
   </script>
+
+  <!-- Tailwind component classes (Play CDN supports @apply here) -->
+  <style type="text/tailwindcss">
+    .card { @apply bg-white dark:bg-gray-800 rounded-2xl ring-1 ring-gray-200/70 dark:ring-gray-700/60 shadow-sm; }
+    .field { @apply h-11 px-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500; }
+    .btn-primary { @apply bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold active:scale-95 transition; }
+  </style>
+
   <style>
     html { -webkit-tap-highlight-color: transparent; }
-    body { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
-    nav.bottom { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+    /* Page background set in plain CSS so it reliably wins over layered utilities */
+    body { background-color: #f9fafb; }            /* gray-50 */
+    .dark body { background-color: #111827; }       /* gray-900 */
+    body { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+    nav.bottom { padding-bottom: calc(0.4rem + env(safe-area-inset-bottom)); }
     .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fade .25s ease; }
-    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .tab-content.active { display: block; animation: fade .28s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
@@ -36,116 +47,128 @@
   </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-200 antialiased">
+<body class="text-gray-900 dark:text-gray-100 transition-colors duration-200 antialiased">
 
   <!-- ===== Header ===== -->
-  <header class="bg-blue-600 dark:bg-blue-800 text-white px-4 py-3 shadow-md sticky top-0 z-10 flex justify-between items-center">
-    <div class="flex items-center gap-2">
-      <span class="text-xl">✓</span>
-      <h1 class="text-lg font-bold">Staff Tracker</h1>
+  <header class="bg-gradient-to-r from-indigo-600 to-blue-600 dark:from-indigo-800 dark:to-blue-900 text-white shadow-lg sticky top-0 z-10">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/20 grid place-items-center text-lg font-bold backdrop-blur">✓</div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">Staff Tracker</h1>
+          <p class="text-[11px] text-white/70 leading-tight">Attendance &amp; salary</p>
+        </div>
+      </div>
+      <button onclick="toggleTheme()" title="Toggle theme" class="w-10 h-10 grid place-items-center bg-white/15 hover:bg-white/25 rounded-xl active:scale-95 transition">
+        <span id="theme-icon">🌙</span>
+      </button>
     </div>
-    <button onclick="toggleTheme()" title="Toggle theme" class="w-9 h-9 grid place-items-center bg-blue-700 dark:bg-blue-900 rounded-full active:scale-95 transition">
-      <span id="theme-icon">🌙</span>
-    </button>
   </header>
 
   <main class="max-w-2xl mx-auto p-4">
 
     <!-- ================= DAILY ================= -->
-    <section id="tab-daily" class="tab-content active">
-      <div class="flex justify-between items-center gap-2 mb-3 bg-white dark:bg-gray-800 p-2.5 rounded-xl shadow">
-        <button onclick="changeDate(-1)" class="w-11 h-11 shrink-0 bg-gray-100 dark:bg-gray-700 rounded-lg text-xl active:scale-95">‹</button>
-        <input type="date" id="current-date" onchange="loadAttendance()"
-          class="flex-1 h-11 bg-transparent font-semibold text-center text-sm sm:text-base focus:outline-none">
-        <button onclick="changeDate(1)" class="w-11 h-11 shrink-0 bg-gray-100 dark:bg-gray-700 rounded-lg text-xl active:scale-95">›</button>
+    <section id="tab-daily" class="tab-content active space-y-4">
+      <!-- Date navigator -->
+      <div class="card p-2.5">
+        <div class="flex items-center gap-2">
+          <button onclick="changeDate(-1)" class="w-11 h-11 shrink-0 bg-gray-100 dark:bg-gray-700 rounded-xl text-xl active:scale-95 transition">‹</button>
+          <div class="flex-1 text-center">
+            <input type="date" id="current-date" onchange="loadAttendance()"
+              class="w-full bg-transparent font-bold text-center text-sm sm:text-base focus:outline-none">
+            <p id="date-label" class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5"></p>
+          </div>
+          <button onclick="changeDate(1)" class="w-11 h-11 shrink-0 bg-gray-100 dark:bg-gray-700 rounded-xl text-xl active:scale-95 transition">›</button>
+        </div>
+        <button id="todayBtn" onclick="goToday()" class="hidden w-full mt-2 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold active:scale-95 transition">↩ Jump to today</button>
       </div>
-      <p id="date-label" class="text-xs text-gray-500 dark:text-gray-400 text-center mb-4"></p>
 
-      <div class="flex justify-end mb-3">
-        <button id="markAllBtn" onclick="markAllPresent()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 active:scale-95">✓ Mark all present</button>
+      <!-- Daily summary -->
+      <div id="daily-summary" class="hidden grid grid-cols-4 gap-2"></div>
+
+      <!-- Mark all -->
+      <div id="markAllWrap" class="hidden flex justify-end">
+        <button onclick="markAllPresent()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 active:scale-95 transition">✓ Mark everyone present</button>
       </div>
 
-      <div id="attendance-list" class="space-y-4"></div>
+      <div id="attendance-list" class="space-y-3"></div>
     </section>
 
     <!-- ================= REPORT ================= -->
-    <section id="tab-report" class="tab-content">
-      <div class="mb-4 bg-white dark:bg-gray-800 p-3 rounded-xl shadow">
+    <section id="tab-report" class="tab-content space-y-4">
+      <div class="card p-3">
         <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5">SELECT MONTH</label>
-        <input type="month" id="report-month" onchange="generateReport()"
-          class="w-full h-11 bg-gray-100 dark:bg-gray-700 px-3 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="month" id="report-month" onchange="generateReport()" class="field w-full bg-gray-50 dark:bg-gray-700 font-medium">
       </div>
-      <div id="report-list" class="space-y-4"></div>
+      <div id="report-summary"></div>
+      <div id="report-list" class="space-y-3"></div>
     </section>
 
     <!-- ================= STAFF ================= -->
-    <section id="tab-staff" class="tab-content">
-      <form id="add-staff-form" onsubmit="addStaff(event)" class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow mb-6 space-y-3">
+    <section id="tab-staff" class="tab-content space-y-4">
+      <form id="add-staff-form" onsubmit="addStaff(event)" class="card p-4 space-y-3">
         <h2 class="font-bold">Add New Staff</h2>
-        <input type="text" id="staff-name" placeholder="Name (e.g. Lata)" autocomplete="off" required
-          class="w-full h-11 px-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input type="text" id="staff-name" placeholder="Name (e.g. Lata)" autocomplete="off" required class="field w-full">
         <div class="grid grid-cols-2 gap-2">
-          <select id="staff-wage-type"
-            class="h-11 px-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select id="staff-wage-type" class="field">
             <option value="daily">Daily wage</option>
             <option value="monthly">Monthly wage</option>
           </select>
-          <input type="number" id="staff-wage" placeholder="Amount" min="0" step="any"
-            class="h-11 px-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <input type="number" id="staff-wage" placeholder="Amount (optional)" min="0" step="any" class="field">
         </div>
-        <button type="submit" class="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold active:scale-95 transition">Add Staff</button>
-        <p class="text-[11px] text-gray-400 dark:text-gray-500">Wage is optional — you can set or change it anytime.</p>
+        <button type="submit" class="btn-primary w-full h-11">＋ Add Staff</button>
+        <p class="text-[11px] text-gray-400 dark:text-gray-500">Tip: tap any staff member below to edit their name, wage, or remove them.</p>
       </form>
       <div id="staff-list" class="space-y-3"></div>
     </section>
 
     <!-- ================= SETTINGS ================= -->
-    <section id="tab-settings" class="tab-content">
-      <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow space-y-6">
+    <section id="tab-settings" class="tab-content space-y-4">
+      <div class="card p-4 space-y-6">
         <div>
           <h2 class="font-bold mb-1">Backup Data</h2>
           <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Download your data to move it to another device or keep it safe.</p>
-          <button onclick="exportData()" class="w-full h-11 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold active:scale-95 transition">⬇ Export Backup (JSON)</button>
+          <button onclick="exportData()" class="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold active:scale-95 transition">⬇ Export Backup (JSON)</button>
         </div>
         <hr class="border-gray-200 dark:border-gray-700">
         <div>
           <h2 class="font-bold mb-1">Restore Data</h2>
           <p class="text-sm text-gray-600 dark:text-gray-400 mb-3"><strong>Warning:</strong> this replaces all current data on this device.</p>
           <input type="file" id="import-file" accept="application/json,.json"
-            class="w-full text-sm mb-3 text-gray-500 dark:text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-          <button onclick="importData()" class="w-full h-11 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold active:scale-95 transition">⬆ Import Backup</button>
+            class="w-full text-sm mb-3 text-gray-500 dark:text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+          <button onclick="importData()" class="w-full h-11 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold active:scale-95 transition">⬆ Import Backup</button>
         </div>
         <hr class="border-gray-200 dark:border-gray-700">
         <div>
           <h2 class="font-bold mb-1">Currency</h2>
           <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Symbol shown on wages and payouts.</p>
           <div class="flex gap-2">
-            <input type="text" id="currency-input" maxlength="3"
-              class="w-24 h-11 px-3 border rounded-lg text-center font-semibold dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <button onclick="saveCurrency()" class="flex-1 h-11 bg-gray-100 dark:bg-gray-700 rounded-lg font-semibold active:scale-95">Save</button>
+            <input type="text" id="currency-input" maxlength="3" class="field w-24 text-center font-semibold">
+            <button onclick="saveCurrency()" class="flex-1 h-11 bg-gray-100 dark:bg-gray-700 rounded-xl font-semibold active:scale-95 transition">Save</button>
           </div>
         </div>
       </div>
-      <p class="text-center text-xs text-gray-400 dark:text-gray-600 mt-6">Saved locally on this device • <span id="staff-count">0</span> staff</p>
+      <p class="text-center text-xs text-gray-400 dark:text-gray-600">Saved locally on this device • <span id="staff-count">0</span> staff</p>
     </section>
 
   </main>
 
   <!-- ===== Bottom Navigation ===== -->
-  <nav class="bottom fixed bottom-0 inset-x-0 z-10 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 flex justify-around pt-2 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
-    <button onclick="switchTab('daily')"    id="nav-daily"    class="nav-btn flex flex-col items-center p-2 w-1/4 text-blue-600 dark:text-blue-400"><span class="text-xl">📅</span><span class="text-xs mt-1 font-semibold">Daily</span></button>
-    <button onclick="switchTab('report')"   id="nav-report"   class="nav-btn flex flex-col items-center p-2 w-1/4 text-gray-500"><span class="text-xl">📊</span><span class="text-xs mt-1 font-semibold">Report</span></button>
-    <button onclick="switchTab('staff')"    id="nav-staff"    class="nav-btn flex flex-col items-center p-2 w-1/4 text-gray-500"><span class="text-xl">👥</span><span class="text-xs mt-1 font-semibold">Staff</span></button>
-    <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center p-2 w-1/4 text-gray-500"><span class="text-xl">⚙️</span><span class="text-xs mt-1 font-semibold">Settings</span></button>
+  <nav class="bottom fixed bottom-0 inset-x-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-t border-gray-200 dark:border-gray-800 flex justify-around pt-1.5">
+    <button onclick="switchTab('daily')"    id="nav-daily"    class="nav-btn flex flex-col items-center gap-0.5 py-1.5 w-1/4 text-indigo-600 dark:text-indigo-400"><span class="text-xl">📅</span><span class="text-[11px] font-semibold">Daily</span></button>
+    <button onclick="switchTab('report')"   id="nav-report"   class="nav-btn flex flex-col items-center gap-0.5 py-1.5 w-1/4 text-gray-400 dark:text-gray-500"><span class="text-xl">📊</span><span class="text-[11px] font-semibold">Report</span></button>
+    <button onclick="switchTab('staff')"    id="nav-staff"    class="nav-btn flex flex-col items-center gap-0.5 py-1.5 w-1/4 text-gray-400 dark:text-gray-500"><span class="text-xl">👥</span><span class="text-[11px] font-semibold">Staff</span></button>
+    <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 w-1/4 text-gray-400 dark:text-gray-500"><span class="text-xl">⚙️</span><span class="text-[11px] font-semibold">Settings</span></button>
   </nav>
 
   <!-- Toast -->
-  <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 text-sm font-medium">Message</div>
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 text-sm font-medium">Message</div>
 
   <!-- ===== Edit Staff sheet (slide-up modal) ===== -->
   <div id="edit-overlay" class="fixed inset-0 z-40 hidden">
-    <div class="absolute inset-0 bg-black/40" onclick="closeEditStaff()"></div>
-    <div id="edit-sheet" class="absolute inset-x-0 bottom-0 sm:inset-0 sm:m-auto sm:h-fit sm:max-w-md bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-4 translate-y-full opacity-0 transition-all duration-300" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));">
+    <div class="absolute inset-0 bg-black/50" onclick="closeEditStaff()"></div>
+    <div id="edit-sheet" class="absolute inset-x-0 bottom-0 sm:inset-0 sm:m-auto sm:h-fit sm:max-w-md bg-white dark:bg-gray-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 translate-y-full opacity-0 transition-all duration-300" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));">
+      <div class="mx-auto sm:hidden w-10 h-1.5 rounded-full bg-gray-300 dark:bg-gray-600 -mt-1.5 mb-1"></div>
       <div class="flex items-center justify-between">
         <h2 id="edit-title" class="font-bold text-lg">Edit Staff</h2>
         <button onclick="closeEditStaff()" class="w-9 h-9 grid place-items-center rounded-full bg-gray-100 dark:bg-gray-700 active:scale-95">✕</button>
@@ -153,36 +176,34 @@
 
       <div>
         <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5">NAME</label>
-        <input id="edit-name" type="text" autocomplete="off"
-          class="w-full h-11 px-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input id="edit-name" type="text" autocomplete="off" class="field w-full">
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5">WAGE TYPE</label>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-wtype="daily" onclick="setEditWageType('daily')" class="wtype-btn h-11 rounded-lg font-semibold border border-gray-300 dark:border-gray-600 active:scale-95">Daily</button>
-          <button type="button" data-wtype="monthly" onclick="setEditWageType('monthly')" class="wtype-btn h-11 rounded-lg font-semibold border border-gray-300 dark:border-gray-600 active:scale-95">Monthly</button>
+          <button type="button" data-wtype="daily" onclick="setEditWageType('daily')" class="wtype-btn h-11 rounded-xl font-semibold border border-gray-300 dark:border-gray-600 active:scale-95">Daily</button>
+          <button type="button" data-wtype="monthly" onclick="setEditWageType('monthly')" class="wtype-btn h-11 rounded-xl font-semibold border border-gray-300 dark:border-gray-600 active:scale-95">Monthly</button>
         </div>
       </div>
 
       <div>
         <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5">WAGE AMOUNT (<span class="edit-cur">₹</span>) — optional</label>
-        <input id="edit-wage" type="number" min="0" step="any" placeholder="0"
-          class="w-full h-11 px-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <input id="edit-wage" type="number" min="0" step="any" placeholder="0" class="field w-full">
       </div>
 
-      <button onclick="saveEditStaff()" class="w-full h-11 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold active:scale-95 transition">Save changes</button>
+      <button onclick="saveEditStaff()" class="btn-primary w-full h-11">Save changes</button>
 
       <hr class="border-gray-200 dark:border-gray-700">
 
       <div id="delete-row">
-        <button onclick="askDeleteStaff()" class="w-full h-11 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-semibold active:scale-95">🗑 Remove staff member</button>
+        <button onclick="askDeleteStaff()" class="w-full h-11 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 font-semibold active:scale-95">🗑 Remove staff member</button>
       </div>
       <div id="delete-confirm" class="hidden space-y-2">
         <p class="text-sm text-center text-gray-600 dark:text-gray-400">Delete <span id="delete-name" class="font-semibold"></span> and all their attendance history?</p>
         <div class="flex gap-2">
-          <button onclick="cancelDeleteStaff()" class="flex-1 h-11 rounded-lg bg-gray-100 dark:bg-gray-700 font-semibold active:scale-95">Cancel</button>
-          <button onclick="confirmDeleteStaff()" class="flex-1 h-11 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold active:scale-95">Delete</button>
+          <button onclick="cancelDeleteStaff()" class="flex-1 h-11 rounded-xl bg-gray-100 dark:bg-gray-700 font-semibold active:scale-95">Cancel</button>
+          <button onclick="confirmDeleteStaff()" class="flex-1 h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold active:scale-95">Delete</button>
         </div>
       </div>
     </div>
@@ -200,26 +221,19 @@
   const KEY = 'attendanceTracker.v3';
 
   let state = loadState();
+  let appToday = null; // tracks the "today" the UI was last synced to
 
   // ---------- Load + migrate from every known prior format ----------
   function loadState() {
-    // 1) Current v3
     const v3 = tryParse(localStorage.getItem(KEY));
     if (v3) return normalize(v3);
-
-    // 2) My v2: { staff:[{wageType,wage}], records:{date:{statuses,note}}, settings }
     const v2 = tryParse(localStorage.getItem('attendanceTracker.v2'));
     if (v2) return normalize(migrateV2(v2));
-
-    // 3) My v1: { staff:[], records:{date:{id:'present'|'absent'}} }
     const v1 = tryParse(localStorage.getItem('attendanceTracker.v1'));
     if (v1) return normalize(migrateV1(v1));
-
-    // 4) Pasted/bottom-nav format: separate keys, status codes P/H/A, per-staff notes
     const pStaff = tryParse(localStorage.getItem('staffData'));
     const pAtt   = tryParse(localStorage.getItem('attendanceData'));
     if (pStaff || pAtt) return normalize(migratePasted(pStaff, pAtt));
-
     return normalize({});
   }
   function tryParse(raw) { try { return raw ? JSON.parse(raw) : null; } catch { return null; } }
@@ -245,28 +259,19 @@
     if (!s.settings.currency) s.settings.currency = '₹';
     return s;
   }
-
   function migrateV2(v2) {
-    // records already {statuses, note}; just add empty notes map
     const out = { staff: v2.staff, settings: v2.settings, records: {} };
-    for (const [d, r] of Object.entries(v2.records || {})) {
-      out.records[d] = { statuses: { ...(r.statuses || {}) }, notes: {}, note: r.note || '' };
-    }
+    for (const [d, r] of Object.entries(v2.records || {})) out.records[d] = { statuses: { ...(r.statuses || {}) }, notes: {}, note: r.note || '' };
     return out;
   }
   function migrateV1(v1) {
     const out = { staff: v1.staff, records: {} };
-    for (const [d, statuses] of Object.entries(v1.records || {})) {
-      out.records[d] = { statuses: { ...statuses }, notes: {}, note: '' };
-    }
+    for (const [d, statuses] of Object.entries(v1.records || {})) out.records[d] = { statuses: { ...statuses }, notes: {}, note: '' };
     return out;
   }
   function migratePasted(pStaff, pAtt) {
     const code = { P: 'present', A: 'absent', H: 'half' };
-    const out = {
-      staff: (pStaff || []).map(s => ({ id: s.id, name: s.name, wageType: 'daily', wage: Number(s.wage) || 0 })),
-      records: {}
-    };
+    const out = { staff: (pStaff || []).map(s => ({ id: s.id, name: s.name, wageType: 'daily', wage: Number(s.wage) || 0 })), records: {} };
     for (const [d, perStaff] of Object.entries(pAtt || {})) {
       const statuses = {}, notes = {};
       for (const [sid, cell] of Object.entries(perStaff || {})) {
@@ -287,28 +292,22 @@
   const money = n => cur() + (Math.round(n * 100) / 100).toLocaleString('en-IN');
 
   // ---------- Date helpers (local, no UTC drift) ----------
-  function toKey(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function toKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fromKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+  function todayKey() { return toKey(new Date()); }
   function prettyDate(k) {
     const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
     let label = fromKey(k).toLocaleDateString(undefined, opts);
-    if (k === toKey(new Date())) label = 'Today · ' + label;
+    if (k === todayKey()) label = 'Today · ' + label;
     return label;
   }
 
   // ---------- Record helpers ----------
-  function ensureDay(k) {
-    if (!state.records[k]) state.records[k] = { statuses: {}, notes: {}, note: '' };
-    return state.records[k];
-  }
+  function ensureDay(k) { if (!state.records[k]) state.records[k] = { statuses: {}, notes: {}, note: '' }; return state.records[k]; }
   function pruneDay(k) {
     const r = state.records[k];
     if (!r) return;
-    if (Object.keys(r.statuses).length === 0 && Object.keys(r.notes).length === 0 && !(r.note || '').trim()) {
-      delete state.records[k];
-    }
+    if (Object.keys(r.statuses).length === 0 && Object.keys(r.notes).length === 0 && !(r.note || '').trim()) delete state.records[k];
   }
 
   // ---------- Toast ----------
@@ -328,13 +327,12 @@
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tabId).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(el => {
-      el.classList.remove('text-blue-600', 'dark:text-blue-400');
-      el.classList.add('text-gray-500');
+      el.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+      el.classList.add('text-gray-400', 'dark:text-gray-500');
     });
     const active = document.getElementById('nav-' + tabId);
-    active.classList.remove('text-gray-500');
-    active.classList.add('text-blue-600', 'dark:text-blue-400');
-
+    active.classList.remove('text-gray-400', 'dark:text-gray-500');
+    active.classList.add('text-indigo-600', 'dark:text-indigo-400');
     if (tabId === 'daily') loadAttendance();
     if (tabId === 'report') generateReport();
     if (tabId === 'staff') loadStaff();
@@ -346,7 +344,7 @@
   function applyTheme(dark) {
     document.documentElement.classList.toggle('dark', dark);
     document.getElementById('theme-icon').textContent = dark ? '☀️' : '🌙';
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1e3a8a' : '#2563eb');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#3730a3' : '#4f46e5');
   }
   function toggleTheme() {
     const dark = !document.documentElement.classList.contains('dark');
@@ -354,8 +352,7 @@
     applyTheme(dark);
   }
   function initTheme() {
-    const dark = localStorage.theme === 'dark' ||
-      (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const dark = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
     applyTheme(dark);
   }
 
@@ -377,7 +374,7 @@
     showToast(name + ' added');
   }
 
-  // ---- Seamless in-app edit sheet (replaces prompt/confirm dialogs) ----
+  // ---- Seamless in-app edit sheet ----
   let editingId = null;
   let editWageTypeVal = 'daily';
 
@@ -396,26 +393,23 @@
     overlay.classList.remove('hidden');
     requestAnimationFrame(() => { sheet.classList.remove('translate-y-full', 'opacity-0'); });
   }
-
   function closeEditStaff() {
     const overlay = document.getElementById('edit-overlay');
     const sheet = document.getElementById('edit-sheet');
     sheet.classList.add('translate-y-full', 'opacity-0');
     setTimeout(() => { overlay.classList.add('hidden'); editingId = null; }, 250);
   }
-
   function setEditWageType(t) {
     editWageTypeVal = t === 'monthly' ? 'monthly' : 'daily';
     document.querySelectorAll('.wtype-btn').forEach(b => {
       const on = b.dataset.wtype === editWageTypeVal;
-      b.classList.toggle('bg-blue-600', on);
+      b.classList.toggle('bg-indigo-600', on);
       b.classList.toggle('text-white', on);
-      b.classList.toggle('border-blue-600', on);
+      b.classList.toggle('border-indigo-600', on);
       b.classList.toggle('bg-gray-100', !on);
       b.classList.toggle('dark:bg-gray-700', !on);
     });
   }
-
   function saveEditStaff() {
     const p = state.staff.find(s => s.id === editingId);
     if (!p) return;
@@ -431,7 +425,6 @@
     closeEditStaff();
     showToast('Saved');
   }
-
   function askDeleteStaff() {
     const p = state.staff.find(s => s.id === editingId);
     if (!p) return;
@@ -463,21 +456,21 @@
   function loadStaff() {
     const list = document.getElementById('staff-list');
     if (state.staff.length === 0) {
-      list.innerHTML = `<p class="text-center text-gray-500 mt-4">No staff added yet.</p>`;
+      list.innerHTML = emptyState('👥', 'No staff yet', 'Add your first staff member above.');
       return;
     }
     list.innerHTML = state.staff.map(s => {
       const wageDesc = s.wage > 0 ? `${money(s.wage)} / ${s.wageType === 'monthly' ? 'month' : 'day'}` : 'No wage set';
       return `
-        <button onclick="openEditStaff('${s.id}')" class="w-full text-left bg-white dark:bg-gray-800 p-3.5 rounded-xl shadow flex items-center justify-between gap-3 active:scale-[.99] transition">
+        <button onclick="openEditStaff('${s.id}')" class="w-full text-left card p-3.5 flex items-center justify-between gap-3 active:scale-[.99] transition">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 grid place-items-center font-bold uppercase">${escapeHtml(s.name.charAt(0) || '?')}</div>
+            <div class="w-11 h-11 shrink-0 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white grid place-items-center font-bold uppercase">${escapeHtml(s.name.charAt(0) || '?')}</div>
             <div class="min-w-0">
               <p class="font-bold truncate">${escapeHtml(s.name)}</p>
               <p class="text-sm text-gray-500 dark:text-gray-400">${wageDesc}</p>
             </div>
           </div>
-          <span class="shrink-0 text-gray-400 text-2xl leading-none pr-1">›</span>
+          <span class="shrink-0 text-gray-300 dark:text-gray-600 text-2xl leading-none pr-1">›</span>
         </button>`;
     }).join('');
   }
@@ -492,68 +485,121 @@
     el.value = toKey(d);
     loadAttendance();
   }
+  function goToday() {
+    document.getElementById('current-date').value = todayKey();
+    loadAttendance();
+  }
 
   function markAttendance(id, status) {
     const k = document.getElementById('current-date').value;
     const r = ensureDay(k);
-    if (r.statuses[id] === status) delete r.statuses[id];   // toggle off
+    if (r.statuses[id] === status) delete r.statuses[id];
     else r.statuses[id] = status;
     pruneDay(k);
     save();
     loadAttendance();
   }
-
   function markAllPresent() {
     const k = document.getElementById('current-date').value;
     const r = ensureDay(k);
     state.staff.forEach(s => { r.statuses[s.id] = 'present'; });
     save();
     loadAttendance();
-    showToast('All marked present');
+    showToast('Everyone marked present');
   }
-
   function saveNote(id, val) {
     const k = document.getElementById('current-date').value;
     const r = ensureDay(k);
-    if (val.trim()) r.notes[id] = val;
-    else delete r.notes[id];
+    if (val.trim()) r.notes[id] = val; else delete r.notes[id];
     pruneDay(k);
     save();
   }
+  function toggleNote(id) {
+    const el = document.getElementById('note-' + id);
+    el.classList.toggle('hidden');
+    if (!el.classList.contains('hidden')) el.querySelector('input').focus();
+  }
+
+  const STATUS_META = {
+    present: { label: 'Present', text: 'text-emerald-600 dark:text-emerald-400', on: 'bg-emerald-500 text-white' },
+    half:    { label: 'Half day', text: 'text-amber-600 dark:text-amber-400',   on: 'bg-amber-500 text-white' },
+    absent:  { label: 'Absent',  text: 'text-rose-600 dark:text-rose-400',      on: 'bg-rose-500 text-white' }
+  };
 
   function loadAttendance() {
     const k = document.getElementById('current-date').value;
     const list = document.getElementById('attendance-list');
     document.getElementById('date-label').textContent = prettyDate(k);
-    document.getElementById('markAllBtn').classList.toggle('hidden', state.staff.length === 0);
+    document.getElementById('todayBtn').classList.toggle('hidden', k === todayKey());
 
-    if (state.staff.length === 0) {
-      list.innerHTML = `<p class="text-center text-gray-500 mt-4">Please add staff first from the <b>Staff</b> tab.</p>`;
+    const hasStaff = state.staff.length > 0;
+    document.getElementById('markAllWrap').classList.toggle('hidden', !hasStaff);
+    const summary = document.getElementById('daily-summary');
+
+    if (!hasStaff) {
+      summary.classList.add('hidden');
+      list.innerHTML = emptyState('🧹', 'No staff to track', 'Add staff from the <b>Staff</b> tab to start marking attendance.');
       return;
     }
+
     const day = state.records[k] || { statuses: {}, notes: {} };
+
+    // Summary counts
+    let cP = 0, cH = 0, cA = 0;
+    state.staff.forEach(s => { const st = day.statuses[s.id]; if (st === 'present') cP++; else if (st === 'half') cH++; else if (st === 'absent') cA++; });
+    const cU = state.staff.length - cP - cH - cA;
+    summary.classList.remove('hidden');
+    summary.innerHTML = `
+      ${sumChip(cP, 'Present', 'text-emerald-600 dark:text-emerald-400', 'bg-emerald-50 dark:bg-emerald-900/20')}
+      ${sumChip(cH, 'Half', 'text-amber-600 dark:text-amber-400', 'bg-amber-50 dark:bg-amber-900/20')}
+      ${sumChip(cA, 'Absent', 'text-rose-600 dark:text-rose-400', 'bg-rose-50 dark:bg-rose-900/20')}
+      ${sumChip(cU, 'Left', 'text-gray-500 dark:text-gray-400', 'bg-gray-100 dark:bg-gray-800')}`;
 
     list.innerHTML = state.staff.map(s => {
       const status = day.statuses[s.id] || '';
       const note = day.notes[s.id] || '';
-      const btn = (type, label, onClass) => {
-        const base = 'h-11 flex-1 rounded-lg font-bold active:scale-95 transition ';
+      const meta = STATUS_META[status];
+      const pill = meta
+        ? `<span class="text-xs font-semibold ${meta.text}">● ${meta.label}</span>`
+        : `<span class="text-xs text-gray-400">Not marked yet</span>`;
+      const btn = (type) => {
+        const m = STATUS_META[type];
         const active = status === type;
-        return `<button onclick="markAttendance('${s.id}','${type}')" class="${base}${active ? onClass : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}">${label}</button>`;
+        return `<button onclick="markAttendance('${s.id}','${type}')" class="h-14 flex-1 rounded-xl font-bold active:scale-95 transition flex flex-col items-center justify-center gap-0.5 ${active ? m.on : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'}">
+          <span class="text-base leading-none">${type === 'present' ? 'P' : type === 'half' ? 'H' : 'A'}</span>
+          <span class="text-[10px] font-medium opacity-90">${m.label}</span>
+        </button>`;
       };
+      const noteBtnActive = note ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-400';
       return `
-        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow space-y-3">
-          <h3 class="font-bold">${escapeHtml(s.name)}</h3>
-          <div class="flex gap-2">
-            ${btn('present', 'P', 'bg-green-500 text-white')}
-            ${btn('half',    'H', 'bg-yellow-500 text-white')}
-            ${btn('absent',  'A', 'bg-red-500 text-white')}
+        <div class="card p-4">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white grid place-items-center font-bold uppercase">${escapeHtml(s.name.charAt(0) || '?')}</div>
+              <div class="min-w-0">
+                <p class="font-bold truncate">${escapeHtml(s.name)}</p>
+                ${pill}
+              </div>
+            </div>
+            <button onclick="toggleNote('${s.id}')" title="Add note" class="w-9 h-9 shrink-0 grid place-items-center rounded-lg bg-gray-100 dark:bg-gray-700 ${noteBtnActive} active:scale-95">📝</button>
           </div>
-          <input type="text" placeholder="Add note (optional)…" value="${escapeAttr(note)}"
-            onchange="saveNote('${s.id}', this.value)"
-            class="w-full h-10 px-3 text-sm border rounded-lg bg-gray-50 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          <div class="flex gap-2">
+            ${btn('present')}${btn('half')}${btn('absent')}
+          </div>
+          <div id="note-${s.id}" class="${note ? '' : 'hidden'} mt-3">
+            <input type="text" placeholder="Add a note (e.g. came late)…" value="${escapeAttr(note)}"
+              onchange="saveNote('${s.id}', this.value)"
+              class="w-full h-10 px-3 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
         </div>`;
     }).join('');
+  }
+
+  function sumChip(n, label, textCls, bgCls) {
+    return `<div class="${bgCls} rounded-xl py-2 text-center">
+      <div class="text-xl font-extrabold ${textCls}">${n}</div>
+      <div class="text-[10px] text-gray-500 dark:text-gray-400">${label}</div>
+    </div>`;
   }
 
   // ============================================================
@@ -562,14 +608,19 @@
   function generateReport() {
     const monthStr = document.getElementById('report-month').value;
     const list = document.getElementById('report-list');
+    const sumBox = document.getElementById('report-summary');
     if (!monthStr || state.staff.length === 0) {
-      list.innerHTML = `<p class="text-center text-gray-500 mt-4">No data to display.</p>`;
+      sumBox.innerHTML = '';
+      list.innerHTML = emptyState('📊', 'Nothing to report', 'Add staff and mark attendance to see monthly summaries.');
       return;
     }
     const [year, month] = monthStr.split('-').map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
+    const monthName = new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-    list.innerHTML = state.staff.map(s => {
+    let grandPayout = 0, grandPresent = 0, grandHalf = 0;
+
+    const cards = state.staff.map(s => {
       let p = 0, a = 0, h = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${monthStr}-${String(d).padStart(2, '0')}`;
@@ -582,37 +633,49 @@
       const marked = p + a + h;
       const wageSet = s.wage > 0;
       const wageBadge = wageSet ? `${money(s.wage)}/${s.wageType === 'monthly' ? 'mo' : 'day'}` : 'No wage';
+      grandPayout += payout; grandPresent += p; grandHalf += h;
 
       return `
-        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow">
-          <div class="flex justify-between items-center mb-3 border-b pb-2 dark:border-gray-700">
-            <h3 class="font-bold">${escapeHtml(s.name)}</h3>
-            <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">${wageBadge}</span>
+        <div class="card p-4">
+          <div class="flex justify-between items-center mb-3 border-b pb-2 border-gray-100 dark:border-gray-700">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white grid place-items-center font-bold uppercase">${escapeHtml(s.name.charAt(0) || '?')}</div>
+              <h3 class="font-bold truncate">${escapeHtml(s.name)}</h3>
+            </div>
+            <span class="shrink-0 bg-indigo-50 text-indigo-700 text-xs font-semibold px-2.5 py-1 rounded-lg dark:bg-indigo-900/40 dark:text-indigo-300">${wageBadge}</span>
           </div>
-          <div class="grid grid-cols-4 gap-2 text-center text-sm mb-4">
-            <div class="bg-gray-100 dark:bg-gray-700/60 rounded p-2"><div class="font-bold text-lg">${daysInMonth}</div><div class="text-xs">Days</div></div>
-            <div class="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 rounded p-2"><div class="font-bold text-lg">${p}</div><div class="text-xs">Present</div></div>
-            <div class="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 rounded p-2"><div class="font-bold text-lg">${h}</div><div class="text-xs">Half</div></div>
-            <div class="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 rounded p-2"><div class="font-bold text-lg">${a}</div><div class="text-xs">Absent</div></div>
+          <div class="grid grid-cols-4 gap-2 text-center mb-4">
+            <div class="bg-gray-100 dark:bg-gray-700/60 rounded-xl p-2"><div class="font-bold text-lg">${daysInMonth}</div><div class="text-[10px] text-gray-500 dark:text-gray-400">Days</div></div>
+            <div class="bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 rounded-xl p-2"><div class="font-bold text-lg">${p}</div><div class="text-[10px]">Present</div></div>
+            <div class="bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400 rounded-xl p-2"><div class="font-bold text-lg">${h}</div><div class="text-[10px]">Half</div></div>
+            <div class="bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400 rounded-xl p-2"><div class="font-bold text-lg">${a}</div><div class="text-[10px]">Absent</div></div>
           </div>
           ${wageSet ? `
-            <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+            <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-700/60 p-3 rounded-xl">
               <div>
-                <span class="font-medium">Est. Payout</span>
+                <span class="font-medium text-sm">Est. Payout</span>
                 <p class="text-[11px] text-gray-500 dark:text-gray-400">${units} day${units === 1 ? '' : 's'} × ${money(dailyRate)}${s.wageType === 'monthly' ? ` (monthly ÷ ${daysInMonth})` : ''}</p>
               </div>
               <div class="flex items-center gap-2">
-                <span class="font-bold text-xl text-blue-600 dark:text-blue-400">${money(payout)}</span>
-                <button onclick="openEditStaff('${s.id}')" title="Edit wage" class="w-8 h-8 grid place-items-center rounded-lg bg-white dark:bg-gray-800 text-sm active:scale-95">✏️</button>
+                <span class="font-extrabold text-xl text-indigo-600 dark:text-indigo-400">${money(payout)}</span>
+                <button onclick="openEditStaff('${s.id}')" title="Edit wage" class="w-8 h-8 grid place-items-center rounded-lg bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-600 text-sm active:scale-95">✏️</button>
               </div>
             </div>` : `
-            <div class="flex justify-between items-center gap-3 bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+            <div class="flex justify-between items-center gap-3 bg-gray-50 dark:bg-gray-700/60 p-3 rounded-xl">
               <span class="text-sm text-gray-500 dark:text-gray-400">Set a wage to see payout.</span>
-              <button onclick="openEditStaff('${s.id}')" class="px-3 h-9 rounded-lg bg-blue-600 text-white text-xs font-semibold active:scale-95 shrink-0">Set wage</button>
+              <button onclick="openEditStaff('${s.id}')" class="px-3 h-9 rounded-lg bg-indigo-600 text-white text-xs font-semibold active:scale-95 shrink-0">Set wage</button>
             </div>`}
           <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-2.5">${marked} of ${daysInMonth} days marked</p>
         </div>`;
     }).join('');
+
+    sumBox.innerHTML = `
+      <div class="rounded-2xl p-4 bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-lg">
+        <p class="text-xs text-white/80">Total payroll · ${monthName}</p>
+        <p class="text-3xl font-extrabold mt-0.5">${money(grandPayout)}</p>
+        <p class="text-xs text-white/80 mt-1">${state.staff.length} staff · ${grandPresent} present + ${grandHalf} half day${grandHalf === 1 ? '' : 's'}</p>
+      </div>`;
+    list.innerHTML = cards;
   }
 
   // ============================================================
@@ -623,12 +686,11 @@
     const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'attendance_backup_' + toKey(new Date()) + '.json';
+    a.download = 'attendance_backup_' + todayKey() + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(url);
     showToast('Backup downloaded');
   }
-
   function importData() {
     const fileInput = document.getElementById('import-file');
     if (!fileInput.files.length) { alert('Please select a file first.'); return; }
@@ -636,7 +698,6 @@
     reader.onload = e => {
       try {
         const parsed = JSON.parse(e.target.result);
-        // Accept v3 wrapper {data}, raw merged state, or the old pasted {staffData,attendanceData}
         let incoming;
         if (parsed.data && Array.isArray(parsed.data.staff)) incoming = parsed.data;
         else if (Array.isArray(parsed.staff)) incoming = parsed;
@@ -648,38 +709,57 @@
         loadStaff(); loadAttendance(); generateReport();
         fileInput.value = '';
         showToast('Data restored');
-      } catch (err) {
-        alert('Could not import file: ' + err.message);
-      }
+      } catch (err) { alert('Could not import file: ' + err.message); }
     };
     reader.readAsText(fileInput.files[0]);
   }
-
   function saveCurrency() {
     const v = document.getElementById('currency-input').value.trim();
     state.settings.currency = v || '₹';
     save();
-    loadStaff(); generateReport();
+    loadStaff(); generateReport(); loadAttendance();
     showToast('Currency saved');
   }
 
   // ---------- Utils ----------
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
+  function escapeHtml(str) { return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function escapeAttr(str) { return escapeHtml(str); }
+  function emptyState(icon, title, sub) {
+    return `<div class="text-center py-12 px-4">
+      <div class="text-4xl mb-2">${icon}</div>
+      <p class="font-semibold text-gray-700 dark:text-gray-300">${title}</p>
+      <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">${sub}</p>
+    </div>`;
+  }
+
+  // ---------- Keep "today" fresh when app is reopened/resumed ----------
+  function refreshTodayIfStale() {
+    const newToday = todayKey();
+    const el = document.getElementById('current-date');
+    if (el && el.value === appToday && appToday !== newToday) {
+      el.value = newToday;
+      loadAttendance();
+    }
+    appToday = newToday;
+  }
 
   // ============================================================
   //  Init
   // ============================================================
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('current-date').value = toKey(new Date());
-    document.getElementById('report-month').value = toKey(new Date()).slice(0, 7);
+    appToday = todayKey();
+    document.getElementById('current-date').value = appToday;
+    document.getElementById('report-month').value = appToday.slice(0, 7);
     document.getElementById('currency-input').value = cur();
     initTheme();
     save();
     loadAttendance();
   });
+
+  // Re-sync the date whenever the app regains focus (fixes stale date on resume).
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshTodayIfStale(); });
+  window.addEventListener('focus', refreshTodayIfStale);
+  window.addEventListener('pageshow', refreshTodayIfStale);
 
   // Register service worker for offline / installable PWA support.
   if ('serviceWorker' in navigator) {
